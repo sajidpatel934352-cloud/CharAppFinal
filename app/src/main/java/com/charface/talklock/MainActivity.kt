@@ -14,14 +14,12 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         
-        // मुख्य स्क्रीन (Layout)
         val layout = LinearLayout(this)
         layout.orientation = LinearLayout.VERTICAL
         layout.setBackgroundColor(Color.parseColor("#0B0F1A"))
         layout.setPadding(50, 100, 50, 50)
         layout.gravity = android.view.Gravity.CENTER
 
-        // शीर्षक (Title)
         val title = TextView(this)
         title.text = "CHAR"
         title.setTextColor(Color.WHITE)
@@ -37,8 +35,9 @@ class MainActivity : AppCompatActivity() {
         subtitle.setPadding(0, 0, 0, 50)
         layout.addView(subtitle)
 
-        // स्टेटस (Status)
         val status = TextView(this)
         status.text = "Status: 🔒 Locked"
         status.setTextColor(Color.parseColor("#9AA5C4"))
- 
+        status.textSize = 18f
+        status.gravity = android.view.Gravity.CENTER
+     
