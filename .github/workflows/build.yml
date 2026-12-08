@@ -8,6 +8,9 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./1. app
     steps:
       - uses: actions/checkout@v4
 
@@ -19,11 +22,6 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
-        with:
-          packages: 'platforms;android-33 build-tools;33.0.2'
-
-      - name: Accept Android SDK Licenses
-        run: yes | sdkmanager --licenses
 
       - name: Build Debug APK
         run: gradle :app:assembleDebug
@@ -32,4 +30,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: char-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
+          path: ./1. app/app/build/outputs/apk/debug/*.apk
