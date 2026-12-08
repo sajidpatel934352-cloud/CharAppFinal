@@ -8,9 +8,6 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: ./1. app
     steps:
       - uses: actions/checkout@v4
 
@@ -20,11 +17,23 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Build Debug APK
-        run: gradle :app:assembleDebug
+      - name: Find and Build Debug APK
+        run: |
+          echo "वर्तमान फ़ोल्डर: $(pwd)"
+          echo "फ़ाइलों की सूची:"
+          ls -la
+          
+          if [ -d "1. app" ]; then
+            cd "1. app"
+          elif [ -d "app" ]; then
+            cd "app"
+          fi
+          
+          echo "बिल्ड शुरू हो रहा है..."
+          gradle :app:assembleDebug
 
       - name: Upload Debug APK
         uses: actions/upload-artifact@v4
         with:
           name: char-debug-apk
-          path: ./1. app/app/build/outputs/apk/debug/*.apk
+          path: "**/build/outputs/apk/debug/*.apk"
