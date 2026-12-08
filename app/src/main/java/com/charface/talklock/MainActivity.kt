@@ -6,9 +6,6 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Button
 import android.graphics.Color
-import androidx.biometric.BiometricManager
-import androidx.biometric.BiometricPrompt
-import androidx.core.content.ContextCompat
 
 class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -40,4 +37,8 @@ class MainActivity : AppCompatActivity() {
         status.setTextColor(Color.parseColor("#9AA5C4"))
         status.textSize = 18f
         status.gravity = android.view.Gravity.CENTER
-     
+        status.setPadding(0, 0, 0, 40)
+        layout.addView(status)
+
+        val btnUnlock = Button(this)
+        btnUnlock.text = 
