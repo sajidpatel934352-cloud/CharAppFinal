@@ -2,20 +2,43 @@ package com.charface.talklock
 
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
+import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Button
 import android.graphics.Color
+import androidx.biometric.BiometricManager
+import androidx.biometric.BiometricPrompt
+import androidx.core.content.ContextCompat
 
 class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         
-        val textView = TextView(this)
-        textView.text = "CHAR Face Talk Lock\nAPK is Working!"
-        textView.setTextColor(Color.WHITE)
-        textView.textSize = 24f
-        textView.setBackgroundColor(Color.parseColor("#0B0F1A"))
-        textView.setPadding(50, 100, 50, 50)
-        
-        setContentView(textView)
-    }
-}
+        // मुख्य स्क्रीन (Layout)
+        val layout = LinearLayout(this)
+        layout.orientation = LinearLayout.VERTICAL
+        layout.setBackgroundColor(Color.parseColor("#0B0F1A"))
+        layout.setPadding(50, 100, 50, 50)
+        layout.gravity = android.view.Gravity.CENTER
+
+        // शीर्षक (Title)
+        val title = TextView(this)
+        title.text = "CHAR"
+        title.setTextColor(Color.WHITE)
+        title.textSize = 40f
+        title.gravity = android.view.Gravity.CENTER
+        layout.addView(title)
+
+        val subtitle = TextView(this)
+        subtitle.text = "Face Talk Lock"
+        subtitle.setTextColor(Color.parseColor("#00D9A6"))
+        subtitle.textSize = 20f
+        subtitle.gravity = android.view.Gravity.CENTER
+        subtitle.setPadding(0, 0, 0, 50)
+        layout.addView(subtitle)
+
+        // स्टेटस (Status)
+        val status = TextView(this)
+        status.text = "Status: 🔒 Locked"
+        status.setTextColor(Color.parseColor("#9AA5C4"))
+ 
