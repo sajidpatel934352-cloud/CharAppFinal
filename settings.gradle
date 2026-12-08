@@ -1,0 +1,2 @@
+rootProject.name = "CharAppFinal"
+include ':app'
