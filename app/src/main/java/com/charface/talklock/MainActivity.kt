@@ -26,6 +26,7 @@ class MainActivity : AppCompatActivity() {
         input.hint = "Ask AI..."
         input.setTextColor(Color.WHITE)
         layout.addView(input)
+
         val btnAsk = Button(this)
         btnAsk.text = "Ask AI"
         layout.addView(btnAsk)
@@ -63,13 +64,9 @@ class MainActivity : AppCompatActivity() {
                     .getJSONObject(0).getJSONObject("content")
                     .getJSONArray("parts").getJSONObject(0).getString("text")
 
-                runOnUiThread {
-                    responseView.text = text
-                }
+                runOnUiThread { resView.text = text }
             } catch (e: Exception) {
-                runOnUiThread {
-                    responseView.text = "Error: ${e.localizedMessage ?: "Unknown error"}"
-                }
+                runOnUiThread { resView.text = "Error: ${e.message}" }
             }
         }
     }
