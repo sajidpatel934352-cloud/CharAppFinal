@@ -37,3 +37,16 @@ response.setPadding(0, 40, 0, 0)
 layout.addView(response)
 
 setContentView(layout)
+btnAsk.setOnClickListener {
+            val question = input.text.toString()
+            if (question.isNotEmpty()) {
+                response.text = "AI is thinking..."
+                askAI(question, response)
+            }
+        }
+    }
+
+    private fun askAI(question: String, responseView: TextView) {
+        responseView.text = "AI reply for: $question\n\n(API code will be added next)"
+    }
+}
