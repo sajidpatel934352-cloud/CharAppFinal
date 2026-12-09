@@ -7,6 +7,10 @@ import android.widget.EditText
 import android.widget.Button
 import android.widget.LinearLayout
 import android.graphics.Color
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import okhttp3.MediaType.Companion.toMediaType
 
 class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -17,36 +21,51 @@ class MainActivity : AppCompatActivity() {
         layout.setBackgroundColor(Color.parseColor("#0B0F1A"))
         layout.setPadding(50, 100, 50, 50)
         layout.gravity = android.view.Gravity.CENTER
+
         val input = EditText(this)
-input.hint = "Ask AI..."
-input.setTextColor(Color.WHITE)
-input.setHintTextColor(Color.GRAY)
-layout.addView(input)
+        input.hint = "Ask AI..."
+        input.setTextColor(Color.WHITE)
+        layout.addView(input)val btnAsk = Button(this)
+        btnAsk.text = "Ask AI"
+        layout.addView(btnAsk)
 
-val btnAsk = Button(this)
-btnAsk.text = "Ask AI"
-btnAsk.setBackgroundColor(Color.parseColor("#6C5CE7"))
-btnAsk.setTextColor(Color.WHITE)
-layout.addView(btnAsk)
+        val response = TextView(this)
+        response.text = "AI reply..."
+        response.setTextColor(Color.GREEN)
+        layout.addView(response)
 
-val response = TextView(this)
-response.text = "AI reply will appear here..."
-response.setTextColor(Color.parseColor("#00D9A6"))
-response.textSize = 18f
-response.setPadding(0, 40, 0, 0)
-layout.addView(response)
+        setContentView(layout)
 
-setContentView(layout)
-btnAsk.setOnClickListener {
-            val question = input.text.toString()
-            if (question.isNotEmpty()) {
-                response.text = "AI is thinking..."
-                askAI(question, response)
+        btnAsk.setOnClickListener {
+            val q = input.text.toString()
+            if (q.isNotEmpty()) {
+                response.text = "Thinking..."
+                askAI(q, response)
             }
         }
     }
 
-    private fun askAI(question: String, responseView: TextView) {
-        responseView.text = "AI reply for: $question\n\n(API code will be added next)"
+    private fun askAI(q: String, resView: TextView) {
+        CoroutineScope(Dispatchers.IO).launch {
+            try {
+                val client = okhttp3.OkHttpClient()
+                val url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent?key=${BuildConfig.GEMINI_API_KEY}"
+                
+                val json = "{\"contents\": [{\"parts\":[{\"text\": \"$q\"}]}]}"
+                val body = okhttp3.RequestBody.create("application/json".toMediaType(), json)
+                val request = okhttp3.Request.Builder().url(url).post(body).build()
+
+                val res = client.newCall(request).execute()
+                val resStr = res.body?.string()
+
+                val text = org.json.JSONObject(resStr ?: "").getJSONArray("candidates")
+                    .getJSONObject(0).getJSONObject("content")
+                    .getJSONArray("parts").getJSONObject(0).getString("text")
+
+                runOnUiThread { resView.text = text }
+            } catch (e: Exception) {
+                runOnUiThread { resView.text = "Error: ${e.message}" }
+            }
+        }
     }
 }
