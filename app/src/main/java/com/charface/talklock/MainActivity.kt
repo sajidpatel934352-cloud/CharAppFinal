@@ -64,8 +64,8 @@ class MainActivity : AppCompatActivity() {
                     .getJSONArray("parts").getJSONObject(0).getString("text")
 
                 runOnUiThread { resView.text = text }
-            } catch (e: Exception) {
-                runOnUiThread { resView.text = "Error: ${e.message}" }
+         } catch (e: Exception) {
+    runOnUiThread { resView.text = "Error: ${e.localizedMessage ?: "Unknown error"}" 
             }
         }
     }
