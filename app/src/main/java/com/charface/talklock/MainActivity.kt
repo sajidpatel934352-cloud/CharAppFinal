@@ -20,7 +20,6 @@ class MainActivity : AppCompatActivity() {
         layout.orientation = LinearLayout.VERTICAL
         layout.setBackgroundColor(Color.parseColor("#0B0F1A"))
         layout.setPadding(50, 100, 50, 50)
-        layout.gravity = android.view.Gravity.CENTER
 
         val input = EditText(this)
         input.hint = "Ask AI..."
@@ -34,9 +33,7 @@ class MainActivity : AppCompatActivity() {
         val response = TextView(this)
         response.text = "AI reply..."
         response.setTextColor(Color.GREEN)
-        layout.addView(response)
-
-        setContentView(layout)
+        layout.addView(response)setContentView(layout)
 
         btnAsk.setOnClickListener {
             val q = input.text.toString()
