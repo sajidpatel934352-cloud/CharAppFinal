@@ -6,6 +6,9 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Button
 import android.graphics.Color
+import androidx.biometric.BiometricManager
+import androidx.biometric.BiometricPrompt
+import androidx.core.content.ContextCompat
 
 class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -41,17 +44,43 @@ class MainActivity : AppCompatActivity() {
         layout.addView(status)
 
         val btnUnlock = Button(this)
-        btnUnlock.text = "Unlock"
+        btnUnlock.text = "Unlock with Face / PIN"
         btnUnlock.setBackgroundColor(Color.parseColor("#6C5CE7"))
         btnUnlock.setTextColor(Color.WHITE)
+        
         btnUnlock.setOnClickListener {
-            status.text = "Status: ✅ Unlocked!"
-            status.setTextColor(Color.parseColor("#00D9A6"))
-            btnUnlock.text = "Unlocked"
-            btnUnlock.isEnabled = false
+            showBiometricPrompt(status, btnUnlock)
         }
         layout.addView(btnUnlock)
 
         setContentView(layout)
     }
-}
+
+    private fun showBiometricPrompt(status: TextView, btnUnlock: Button) {
+        val executor = ContextCompat.getMainExecutor(this)
+        val biometricPrompt = BiometricPrompt(this, executor,
+            object : BiometricPrompt.AuthenticationCallback() {
+                override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
+                    super.onAuthenticationSucceeded(result)
+                    status.text = "Status: ✅ Unlocked!"
+                    status.setTextColor(Color.parseColor("#00D9A6"))
+                    btnUnlock.text = "UNLOCKED"
+                    btnUnlock.isEnabled = false
+                }
+
+                override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
+                    super.onAuthenticationError(errorCode, errString)
+                    status.text = "Authentication Failed"
+                    status.setTextColor(Color.parseColor("#FF5C7A"))
+                }
+            })
+
+        val promptInfo = BiometricPrompt.PromptInfo.Builder()
+       .setTitle("CHAR Face Talk Lock")
+            .setSubtitle("Confirm your identity to unlock")
+            .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG or BiometricManager.Authenticators.DEVICE_CREDENTIAL)
+            .build()
+
+        biometricPrompt.authenticate(promptInfo)
+    }
+     
