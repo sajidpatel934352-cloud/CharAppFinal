@@ -50,7 +50,7 @@ class MainActivity : AppCompatActivity() {
         CoroutineScope(Dispatchers.IO).launch {
             try {
                 val client = okhttp3.OkHttpClient()
-                val url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent?key=${BuildConfig.GEMINI_API_KEY}"
+                val url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${BuildConfig.GEMINI_API_KEY}"
                 
                 val json = "{\"contents\": [{\"parts\":[{\"text\": \"$q\"}]}]}"
                 val body = okhttp3.RequestBody.create("application/json".toMediaType(), json)
