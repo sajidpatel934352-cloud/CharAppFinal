@@ -1,122 +1,115 @@
 package com.charface.talklock
 
-import android.content.Intent
-import android.hardware.camera2.CameraManager
-import android.net.Uri
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Button
+import android.widget.EditText
 import android.graphics.Color
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
 import androidx.core.content.ContextCompat
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
+import org.json.JSONObject
 
 class MainActivity : AppCompatActivity() {
-    
-    private var isTorchOn = false
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         
         val layout = LinearLayout(this)
         layout.orientation = LinearLayout.VERTICAL
         layout.setBackgroundColor(Color.parseColor("#0B0F1A"))
-        layout.setPadding(50, 100, 50, 50)
-        layout.gravity = android.view.Gravity.CENTER
+        layout.setPadding(40, 80, 40, 40)
+        layout.gravity = android.view.Gravity.CENTER_HORIZONTAL
 
         val title = TextView(this)
-        title.text = "CHAR"
+        title.text = "CHAR AI"
         title.setTextColor(Color.WHITE)
-        title.textSize = 40f
-        title.gravity = android.view.Gravity.CENTER
+        title.textSize = 32f
+        title.setPadding(0, 0, 0, 30)
         layout.addView(title)
 
-        val subtitle = TextView(this)
-        subtitle.text = "Face Talk Lock"
-        subtitle.setTextColor(Color.parseColor("#00D9A6"))
-        subtitle.textSize = 20f
-        subtitle.gravity = android.view.Gravity.CENTER
-        subtitle.setPadding(0, 0, 0, 50)
-        layout.addView(subtitle)
+        val input = EditText(this)
+        input.hint = "Type your question..."
+        input.setTextColor(Color.WHITE)
+        input.setHintTextColor(Color.GRAY)input.setBackgroundColor(Color.parseColor("#151B2E"))
+        input.setPadding(20, 20, 20, 20)
+        layout.addView(input)
 
-        val status = TextView(this)
-        status.text = "Status: 🔒 Locked"
-      status.setTextColor(Color.parseColor("#9AA5C4"))
-        status.textSize = 18f
-        status.gravity = android.view.Gravity.CENTER
-        status.setPadding(0, 0, 0, 40)
-        layout.addView(status)
+        val btnAsk = Button(this)
+        btnAsk.text = "Ask AI"
+        btnAsk.setBackgroundColor(Color.parseColor("#6C5CE7"))
+        btnAsk.setTextColor(Color.WHITE)
+        layout.addView(btnAsk)
 
-        val btnUnlock = Button(this)
-        btnUnlock.text = "Unlock with Face / PIN"
-        btnUnlock.setBackgroundColor(Color.parseColor("#6C5CE7"))
-        btnUnlock.setTextColor(Color.WHITE)
-        btnUnlock.setOnClickListener {
-            showBiometricPrompt(status, btnUnlock)
+        val responseText = TextView(this)
+        responseText.text = "AI response will appear here..."
+        responseText.setTextColor(Color.parseColor("#00D9A6"))
+        responseText.textSize = 16f
+        responseText.setPadding(0, 30, 0, 30)
+        layout.addView(responseText)
+
+        btnAsk.setOnClickListener {
+            val query = input.text.toString()
+            if (query.isNotEmpty()) {
+                responseText.text = "Thinking..."
+                askGemini(query, responseText)
+            }
         }
-        layout.addView(btnUnlock)
-
-        val btnTorch = Button(this)
-        btnTorch.text = "💡 Toggle Flashlight"
-        btnTorch.setBackgroundColor(Color.parseColor("#151B2E"))
-        btnTorch.setTextColor(Color.WHITE)
-        btnTorch.setOnClickListener {
-            toggleTorch()
-        }
-        layout.addView(btnTorch)
-
-        val btnYoutube = Button(this)
-        btnYoutube.text = "▶️ Open YouTube"
-        btnYoutube.setBackgroundColor(Color.parseColor("#FF0000"))
-        btnYoutube.setTextColor(Color.WHITE)
-        btnYoutube.setOnClickListener {
-            openApp("com.google.android.youtube")
-        }
-        layout.addView(btnYoutube)
 
         setContentView(layout)
     }
-    private fun showBiometricPrompt(status: TextView, btnUnlock: Button) {
-        val executor = ContextCompat.getMainExecutor(this)
-        val biometricPrompt = BiometricPrompt(this, executor,
-            object : BiometricPrompt.AuthenticationCallback() {
-                override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
-                    super.onAuthenticationSucceeded(result)
-                    status.text = "Status: ✅ Unlocked!"
-                    status.setTextColor(Color.parseColor("#00D9A6"))
-                    btnUnlock.text = "UNLOCKED"
-                    btnUnlock.isEnabled = false
+
+    // Gemini AI से सवाल पूछने का फंक्शनprivate fun askGemini(prompt: String, responseView: TextView) {
+        CoroutineScope(Dispatchers.IO).launch {
+            try {
+                val apiKey = BuildConfig.GEMINI_API_KEY
+                if (apiKey.isEmpty() || apiKey == "null") {
+                    withContext(Dispatchers.Main) { responseView.text = "API Key missing!" }
+                    return@launch
                 }
-            })
 
-        val promptInfo = BiometricPrompt.PromptInfo.Builder()
-            .setTitle("CHAR Face Talk Lock")
-            .setSubtitle("Confirm your identity")
-            .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG or BiometricManager.Authenticators.DEVICE_CREDENTIAL)
-            .build()
+                val client = OkHttpClient()
+                val url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent?key=$apiKey"
+                
+                val jsonBody = """
+                    {
+                      "contents": [{
+                        "parts":[{"text": "$prompt"}]
+                      }]
+                    }
+                """.trimIndent()
 
-        biometricPrompt.authenticate(promptInfo)
-    }
+                val body = jsonBody.toRequestBody("application/json".toMediaType())
+                val request = Request.Builder().url(url).post(body).build()
 
-    private fun toggleTorch() {
-        try {
-            val cameraManager = getSystemService(CAMERA_SERVICE) as CameraManager
-            val cameraId = cameraManager.cameraIdList[0]
-            isTorchOn = !isTorchOn
-            cameraManager.setTorchMode(cameraId, isTorchOn)
-        } catch (e: Exception) {
+                val response = client.newCall(request).execute()
+                val responseStr = response.body?.string()
+
+                val jsonObj = JSONObject(responseStr ?: "")
+                val text = jsonObj.getJSONArray("candidates")
+                    .getJSONObject(0)
+                    .getJSONObject("content")
+                    .getJSONArray("parts")
+                    .getJSONObject(0)
+                    .getString("text")
+
+                withContext(Dispatchers.Main) {
+                    responseView.text = text
+                }
+            } catch (e: Exception) {
+                withContext(Dispatchers.Main) {
+                    responseView.text = "Error: ${e.message}"
+                }
             }
-    }
-
-    private fun openApp(packageName: String) {
-        try {
-            val intent = packageManager.getLaunchIntentForPackage(packageName)
-            if (intent != null) {
-                startActivity(intent)
-            }
-        } catch (e: Exception) {
         }
     }
 }
