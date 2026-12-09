@@ -25,7 +25,8 @@ class MainActivity : AppCompatActivity() {
         val input = EditText(this)
         input.hint = "Ask AI..."
         input.setTextColor(Color.WHITE)
-        layout.addView(input)val btnAsk = Button(this)
+        layout.addView(input)
+        val btnAsk = Button(this)
         btnAsk.text = "Ask AI"
         layout.addView(btnAsk)
 
