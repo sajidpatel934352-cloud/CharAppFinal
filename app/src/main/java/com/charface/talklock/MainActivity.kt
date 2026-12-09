@@ -33,7 +33,8 @@ class MainActivity : AppCompatActivity() {
         val response = TextView(this)
         response.text = "AI reply..."
         response.setTextColor(Color.GREEN)
-        layout.addView(response)setContentView(layout)
+        layout.addView(response)
+        setContentView(layout)
 
         btnAsk.setOnClickListener {
             val q = input.text.toString()
