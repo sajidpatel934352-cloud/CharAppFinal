@@ -1,4 +1,5 @@
 name: Build APK
+env:
 
 on:
   push:
@@ -30,3 +31,5 @@ jobs:
         with:
           name: char-debug-apk
           path: app/build/outputs/apk/debug/*.apk
+env:
+  GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
