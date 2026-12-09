@@ -1,5 +1,8 @@
 package com.charface.talklock
 
+import android.content.Intent
+import android.hardware.camera2.CameraManager
+import android.net.Uri
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import android.widget.LinearLayout
@@ -11,6 +14,9 @@ import androidx.biometric.BiometricPrompt
 import androidx.core.content.ContextCompat
 
 class MainActivity : AppCompatActivity() {
+    
+    private var isTorchOn = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         
@@ -37,7 +43,7 @@ class MainActivity : AppCompatActivity() {
 
         val status = TextView(this)
         status.text = "Status: 🔒 Locked"
-        status.setTextColor(Color.parseColor("#9AA5C4"))
+      status.setTextColor(Color.parseColor("#9AA5C4"))
         status.textSize = 18f
         status.gravity = android.view.Gravity.CENTER
         status.setPadding(0, 0, 0, 40)
@@ -47,15 +53,31 @@ class MainActivity : AppCompatActivity() {
         btnUnlock.text = "Unlock with Face / PIN"
         btnUnlock.setBackgroundColor(Color.parseColor("#6C5CE7"))
         btnUnlock.setTextColor(Color.WHITE)
-        
         btnUnlock.setOnClickListener {
             showBiometricPrompt(status, btnUnlock)
         }
         layout.addView(btnUnlock)
 
+        val btnTorch = Button(this)
+        btnTorch.text = "💡 Toggle Flashlight"
+        btnTorch.setBackgroundColor(Color.parseColor("#151B2E"))
+        btnTorch.setTextColor(Color.WHITE)
+        btnTorch.setOnClickListener {
+            toggleTorch()
+        }
+        layout.addView(btnTorch)
+
+        val btnYoutube = Button(this)
+        btnYoutube.text = "▶️ Open YouTube"
+        btnYoutube.setBackgroundColor(Color.parseColor("#FF0000"))
+        btnYoutube.setTextColor(Color.WHITE)
+        btnYoutube.setOnClickListener {
+            openApp("com.google.android.youtube")
+        }
+        layout.addView(btnYoutube)
+
         setContentView(layout)
     }
-
     private fun showBiometricPrompt(status: TextView, btnUnlock: Button) {
         val executor = ContextCompat.getMainExecutor(this)
         val biometricPrompt = BiometricPrompt(this, executor,
@@ -67,20 +89,34 @@ class MainActivity : AppCompatActivity() {
                     btnUnlock.text = "UNLOCKED"
                     btnUnlock.isEnabled = false
                 }
-
-                override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
-                    super.onAuthenticationError(errorCode, errString)
-                    status.text = "Authentication Failed"
-                    status.setTextColor(Color.parseColor("#FF5C7A"))
-                }
             })
 
         val promptInfo = BiometricPrompt.PromptInfo.Builder()
-       .setTitle("CHAR Face Talk Lock")
-            .setSubtitle("Confirm your identity to unlock")
+            .setTitle("CHAR Face Talk Lock")
+            .setSubtitle("Confirm your identity")
             .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG or BiometricManager.Authenticators.DEVICE_CREDENTIAL)
             .build()
 
         biometricPrompt.authenticate(promptInfo)
+    }
+
+    private fun toggleTorch() {
+        try {
+            val cameraManager = getSystemService(CAMERA_SERVICE) as CameraManager
+            val cameraId = cameraManager.cameraIdList[0]
+            isTorchOn = !isTorchOn
+            cameraManager.setTorchMode(cameraId, isTorchOn)
+        } catch (e: Exception) {
+            }
+    }
+
+    private fun openApp(packageName: String) {
+        try {
+            val intent = packageManager.getLaunchIntentForPackage(packageName)
+            if (intent != null) {
+                startActivity(intent)
+            }
+        } catch (e: Exception) {
+        }
     }
 }
