@@ -83,4 +83,4 @@ class MainActivity : AppCompatActivity() {
 
         biometricPrompt.authenticate(promptInfo)
     }
-     
+}
