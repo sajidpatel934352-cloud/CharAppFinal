@@ -7,9 +7,6 @@ import android.widget.TextView
 import android.widget.Button
 import android.widget.EditText
 import android.graphics.Color
-import androidx.biometric.BiometricManager
-import androidx.biometric.BiometricPrompt
-import androidx.core.content.ContextCompat
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -27,81 +24,63 @@ class MainActivity : AppCompatActivity() {
         val layout = LinearLayout(this)
         layout.orientation = LinearLayout.VERTICAL
         layout.setBackgroundColor(Color.parseColor("#0B0F1A"))
-        layout.setPadding(40, 80, 40, 40)
-        layout.gravity = android.view.Gravity.CENTER_HORIZONTAL
+        layout.setPadding(50, 100, 50, 50)
+        layout.gravity = android.view.Gravity.CENTER
 
         val title = TextView(this)
         title.text = "CHAR AI"
         title.setTextColor(Color.WHITE)
-        title.textSize = 32f
-        title.setPadding(0, 0, 0, 30)
+        title.textSize = 40f
         layout.addView(title)
 
         val input = EditText(this)
-        input.hint = "Type your question..."
+        input.hint = "Ask me anything..."
         input.setTextColor(Color.WHITE)
-        input.setHintTextColor(Color.GRAY)input.setBackgroundColor(Color.parseColor("#151B2E"))
-        input.setPadding(20, 20, 20, 20)
-        layout.addView(input)
-
-        val btnAsk = Button(this)
+        input.setHintTextColor(Color.GRAY)
+        layout.addView(input)val btnAsk = Button(this)
         btnAsk.text = "Ask AI"
         btnAsk.setBackgroundColor(Color.parseColor("#6C5CE7"))
         btnAsk.setTextColor(Color.WHITE)
         layout.addView(btnAsk)
 
-        val responseText = TextView(this)
-        responseText.text = "AI response will appear here..."
-        responseText.setTextColor(Color.parseColor("#00D9A6"))
-        responseText.textSize = 16f
-        responseText.setPadding(0, 30, 0, 30)
-        layout.addView(responseText)
-
-        btnAsk.setOnClickListener {
-            val query = input.text.toString()
-            if (query.isNotEmpty()) {
-                responseText.text = "Thinking..."
-                askGemini(query, responseText)
-            }
-        }
+        val response = TextView(this)
+        response.text = "AI reply will appear here..."
+        response.setTextColor(Color.parseColor("#00D9A6"))
+        response.textSize = 18f
+        response.setPadding(0, 40, 0, 0)
+        layout.addView(response)
 
         setContentView(layout)
+
+        btnAsk.setOnClickListener {
+            val question = input.text.toString()
+            if (question.isNotEmpty()) {
+                response.text = "Thinking..."
+                askAI(question, response)
+            }
+        }
     }
 
-    // Gemini AI से सवाल पूछने का फंक्शनprivate fun askGemini(prompt: String, responseView: TextView) {
+    private fun askAI(question: String, responseView: TextView) {
         CoroutineScope(Dispatchers.IO).launch {
             try {
                 val apiKey = BuildConfig.GEMINI_API_KEY
-                if (apiKey.isEmpty() || apiKey == "null") {
-                    withContext(Dispatchers.Main) { responseView.text = "API Key missing!" }
-                    return@launch
-                }
-
                 val client = OkHttpClient()
                 val url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent?key=$apiKey"
-                
-                val jsonBody = """
-                    {
-                      "contents": [{
-                        "parts":[{"text": "$prompt"}]
-                      }]
-                    }
-                """.trimIndent()
-
-                val body = jsonBody.toRequestBody("application/json".toMediaType())
+                val json = "{\"contents\": [{\"parts\":[{\"text\": \"$question\"}]}]}"
+                val body = json.toRequestBody("application/json".toMediaType())
                 val request = Request.Builder().url(url).post(body).build()
-
-                val response = client.newCall(request).execute()
-                val responseStr = response.body?.string()
-
-                val jsonObj = JSONObject(responseStr ?: "")
+                val res = client.newCall(request).execute()
+                val resStr = res.body?.string()
+                
+                val jsonObj = JSONObject(resStr ?: "")
                 val text = jsonObj.getJSONArray("candidates")
                     .getJSONObject(0)
                     .getJSONObject("content")
                     .getJSONArray("parts")
                     .getJSONObject(0)
                     .getString("text")
-
+                    
                 withContext(Dispatchers.Main) {
                     responseView.text = text
                 }
